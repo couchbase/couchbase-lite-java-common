@@ -145,7 +145,7 @@ public abstract class AbstractReplicatorConfiguration extends BaseReplicatorConf
             null,
             Defaults.Replicator.ACCEPT_PARENT_COOKIES,
             null,
-            Defaults.Replicator.MAX_ATTEMPTS_SINGLE_SHOT,
+            0,
             Defaults.Replicator.MAX_ATTEMPTS_WAIT_TIME,
             Defaults.Replicator.HEARTBEAT,
             Defaults.Replicator.ENABLE_AUTO_PURGE,
