@@ -64,6 +64,8 @@ class ReplicatorConfigurationTest : BaseReplicatorTest() {
         val collectionConfigs = CollectionConfiguration.fromCollections(setOf(testCollection))
         val config = ReplicatorConfiguration(collectionConfigs, mockURLEndpoint)
 
+        Assert.assertEquals(0, config.maxAttempts)
+
         val immutableConfig = ImmutableReplicatorConfiguration(config)
         Assert.assertEquals(Defaults.Replicator.TYPE, immutableConfig.type)
         Assert.assertEquals(Defaults.Replicator.CONTINUOUS, immutableConfig.isContinuous)
@@ -85,6 +87,20 @@ class ReplicatorConfigurationTest : BaseReplicatorTest() {
         Assert.assertEquals(
             Defaults.Replicator.ACCEPT_PARENT_COOKIES,
             opts[C4Replicator.REPLICATOR_OPTION_ACCEPT_PARENT_COOKIES]
+        )
+    }
+
+    @Test
+    fun testCreateConfigDefaultsContinuous() {
+        val collectionConfigs = CollectionConfiguration.fromCollections(setOf(testCollection))
+        val config = ReplicatorConfiguration(collectionConfigs, mockURLEndpoint)
+        config.isContinuous = true
+        Assert.assertEquals(0, config.maxAttempts)
+
+        val opts = ImmutableReplicatorConfiguration(config).connectionOptions
+        Assert.assertEquals(
+            Defaults.Replicator.MAX_ATTEMPTS_CONTINUOUS - 1,
+            opts[C4Replicator.REPLICATOR_OPTION_MAX_RETRIES]
         )
     }
 
