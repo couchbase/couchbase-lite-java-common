@@ -348,6 +348,7 @@ public final class OkHttpSocket extends WebSocketListener implements SocketToRem
     //-------------------------------------------------------------------------
 
     @NonNull
+    @SuppressWarnings("PMD.PreserveStackTrace")
     private Request newRequest(@NonNull URI uri, @Nullable Map<String, Object> options) {
         final Request.Builder builder = new Request.Builder();
 
@@ -364,7 +365,12 @@ public final class OkHttpSocket extends WebSocketListener implements SocketToRem
             final Object extraHeaders = options.get(C4Replicator.REPLICATOR_OPTION_EXTRA_HEADERS);
             if (extraHeaders instanceof Map<?, ?>) {
                 for (Map.Entry<?, ?> header: ((Map<?, ?>) extraHeaders).entrySet()) {
-                    builder.header(header.getKey().toString(), header.getValue().toString());
+                    final String name = header.getKey().toString();
+                    // OkHttp's message contains the header value: keep it out of logs and errors
+                    try { builder.header(name, header.getValue().toString()); }
+                    catch (IllegalArgumentException e) {
+                        throw new IllegalArgumentException("Invalid character in header: " + name);
+                    }
                 }
             }
 

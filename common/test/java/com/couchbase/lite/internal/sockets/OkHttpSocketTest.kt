@@ -18,6 +18,7 @@ package com.couchbase.lite.internal.sockets
 import com.couchbase.lite.BaseTest
 import com.couchbase.lite.CouchbaseLiteError
 import com.couchbase.lite.internal.core.C4Constants
+import com.couchbase.lite.internal.core.C4Replicator
 import com.couchbase.lite.internal.utils.Fn.TaskThrows
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -151,6 +152,26 @@ class OkHttpSocketTest : BaseTest() {
         ok.openRemote(URI("https://foo.com"), null)
         Assert.assertEquals(core, ok.core)
         Assert.assertEquals(ws, ok.remote)
+    }
+
+    // A bad header value must not appear in the error
+    @Test
+    fun testOpenRemoteBadHeaderValueNotInError() {
+        val ok = OkHttpSocket { _, _, _ -> MockWS() }
+        ok.init(object : MockCore() {
+            override fun setupRemoteSocketFactory(builder: OkHttpClient.Builder) = Unit
+        })
+
+        val secret = "secret-value"
+        val err = Assert.assertThrows(IllegalArgumentException::class.java) {
+            ok.openRemote(
+                URI("https://foo.com"),
+                mapOf<String, Any>(C4Replicator.REPLICATOR_OPTION_EXTRA_HEADERS to mapOf("X-Test" to "evil\r\n$secret"))
+            )
+        }
+        Assert.assertTrue(err.message!!.contains("X-Test"))
+        Assert.assertFalse(err.message!!.contains(secret))
+        Assert.assertNull(err.cause)
     }
 
     // Core request to reopen a socket is ignored
