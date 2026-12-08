@@ -90,11 +90,11 @@ pipeline {
                 catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
                     timeout(time: 60, unit: 'MINUTES') {
                         dir('ee-root/ee/java') {
-                            sh """#!/bin/bash
-                                echo "======== UNIT TEST Couchbase Lite Java EE (${env.CHANGE_BRANCH}) ${env.CHANGE_URL}"
+                            sh '''#!/bin/bash
+                                echo "======== UNIT TEST Couchbase Lite Java EE (${CHANGE_BRANCH}) ${CHANGE_URL}"
                                 ./gradlew ciTest --console=plain || exit 1
                                 echo "======== UNIT TEST COMPLETE"
-                            """
+                            '''
                         }
                     }
                 }
