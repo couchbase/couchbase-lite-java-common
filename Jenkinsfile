@@ -87,15 +87,14 @@ pipeline {
                 LD_LIBRARY_PATH="${WORKSPACE}/ee-root/common/lite-core/linux/x86_64/lib"
             }
             steps {
+                // Time limit in the shell: a timeout step would abort the build, which catchError does not catch
                 catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
-                    timeout(time: 60, unit: 'MINUTES') {
-                        dir('ee-root/ee/java') {
-                            sh '''#!/bin/bash
-                                echo "======== UNIT TEST Couchbase Lite Java EE (${CHANGE_BRANCH}) ${CHANGE_URL}"
-                                ./gradlew ciTest --console=plain || exit 1
-                                echo "======== UNIT TEST COMPLETE"
-                            '''
-                        }
+                    dir('ee-root/ee/java') {
+                        sh '''#!/bin/bash
+                            echo "======== UNIT TEST Couchbase Lite Java EE (${CHANGE_BRANCH}) ${CHANGE_URL}"
+                            timeout --kill-after=2m 60m ./gradlew ciTest --console=plain || exit 1
+                            echo "======== UNIT TEST COMPLETE"
+                        '''
                     }
                 }
             }
