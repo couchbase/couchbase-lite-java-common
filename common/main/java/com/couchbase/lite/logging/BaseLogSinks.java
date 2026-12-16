@@ -16,24 +16,14 @@
 package com.couchbase.lite.logging;
 
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.couchbase.lite.internal.CouchbaseLiteInternal;
-import com.couchbase.lite.internal.logging.LogSinksImpl;
-import com.couchbase.lite.internal.utils.Preconditions;
 
-
-public interface LogSinks {
-    /**
-     * @return the singleton holder for the three log sinks.
-     */
-    @NonNull
-    static LogSinks get() {
-        CouchbaseLiteInternal.requireInit("Logging not initialized");
-        return Preconditions.assertNotNull(LogSinksImpl.getLogSinks(), "loggers");
-    }
-
+/**
+ * The log sinks that every edition has: file, console and custom.
+ * Use {@code LogSinks.get()} to get them.
+ */
+public interface BaseLogSinks {
     /**
      * The File Log Sink: a sink that writes log messages to the
      * Couchbase Lite Mobile File logger.
