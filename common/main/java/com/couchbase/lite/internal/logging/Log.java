@@ -34,6 +34,7 @@ import com.couchbase.lite.CouchbaseLiteException;
 import com.couchbase.lite.LogDomain;
 import com.couchbase.lite.LogLevel;
 import com.couchbase.lite.internal.CouchbaseLiteInternal;
+import com.couchbase.lite.internal.sockets.CBLSocketException;
 import com.couchbase.lite.internal.utils.Internal;
 
 
@@ -395,32 +396,36 @@ public final class Log {
         if (cause != null) { formatThrowable(buf, cause, "Caused by: ", prefix, trace, seen); }
     }
 
-    // Tag the message inside err.toString(), so the class name and anything else toString() adds stay readable.
-    // Tags already in the message are removed: the whole message is user data.
+    // The first line of an exception, as printStackTrace() writes it, with the message tagged.
+    // It is built from the class name and the message: err.toString() isn't used, because a custom toString()
+    // can add anything (SAXException adds its cause).  Only the domain and code that CouchbaseLiteException
+    // and CBLSocketException add are kept, readable.
     @NonNull
     private static String tagMessage(@NonNull Throwable err) {
-        final String desc = err.toString();
-        final String msg = err.getLocalizedMessage();
-        if ((msg == null) || msg.isEmpty()) { return desc; }
-
-        final int i = desc.lastIndexOf(msg);
-        if (i < 0) {
-            // CouchbaseLiteException.getMessage() adds the domain, code and version, so toString() doesn't contain it.
-            // Keep the domain and code readable, and tag the rest.
-            if (err instanceof CouchbaseLiteException) {
-                final CouchbaseLiteException e = (CouchbaseLiteException) err;
-                final String prefix = "CouchbaseLiteException{" + e.getDomain() + ", " + e.getCode() + ": ";
-                if (desc.startsWith(prefix)) {
-                    final String rest = LogTagCategory.removeTags(desc.substring(prefix.length()));
-                    return prefix + LogTagCategory.USER_DATA.tag(rest);
-                }
-            }
-            return desc;
+        // CouchbaseLiteException.toString() is "CouchbaseLiteException{domain, code: message".
+        // Its getMessage() adds the domain, code and version, so the message is taken from toString().
+        if (err instanceof CouchbaseLiteException) {
+            final CouchbaseLiteException e = (CouchbaseLiteException) err;
+            final String prefix = "CouchbaseLiteException{" + e.getDomain() + ", " + e.getCode() + ": ";
+            final String desc = e.toString();
+            if (desc.startsWith(prefix)) { return prefix + tagUserData(desc.substring(prefix.length())); }
         }
 
-        return desc.substring(0, i)
-            + LogTagCategory.USER_DATA.tag(LogTagCategory.removeTags(msg))
-            + desc.substring(i + msg.length());
+        final String name = err.getClass().getName();
+        final String msg = err.getLocalizedMessage();
+        final String desc = (msg == null) ? name : name + ": " + tagUserData(msg);
+
+        if (!(err instanceof CBLSocketException)) { return desc; }
+
+        // CBLSocketException.toString() is "[domain, code]: " + Throwable.toString()
+        final CBLSocketException e = (CBLSocketException) err;
+        return "[" + e.getDomain() + ", " + e.getCode() + "]: " + desc;
+    }
+
+    // Tags already in the message are removed: the whole message is user data.
+    @NonNull
+    private static String tagUserData(@NonNull String msg) {
+        return LogTagCategory.USER_DATA.tag(LogTagCategory.removeTags(msg));
     }
 
     private static final class TaggedValue {
