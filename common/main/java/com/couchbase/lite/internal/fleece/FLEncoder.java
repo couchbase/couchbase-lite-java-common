@@ -150,7 +150,7 @@ public abstract class FLEncoder extends C4NativePeer {
             return enc.finish();
         }
         catch (LiteCoreException e) {
-            Log.w(LogDomain.REPLICATOR, "Failed encoding map with keys: " + Log.ud(options.keySet()), e);
+            Log.w(LogDomain.REPLICATOR, "Failed encoding map with keys: " + options.keySet(), e);
         }
 
         return null;
