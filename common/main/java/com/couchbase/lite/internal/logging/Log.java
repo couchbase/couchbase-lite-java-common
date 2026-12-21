@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.couchbase.lite.CouchbaseLiteException;
+import com.couchbase.lite.LiteCoreException;
 import com.couchbase.lite.LogDomain;
 import com.couchbase.lite.LogLevel;
 import com.couchbase.lite.internal.CouchbaseLiteInternal;
@@ -398,8 +399,8 @@ public final class Log {
 
     // The first line of an exception, as printStackTrace() writes it, with the message tagged.
     // It is built from the class name and the message: err.toString() isn't used, because a custom toString()
-    // can add anything (SAXException adds its cause).  Only the domain and code that CouchbaseLiteException
-    // and CBLSocketException add are kept, readable.
+    // can add anything (SAXException adds its cause).  Only the domain and code that CouchbaseLiteException,
+    // LiteCoreException and CBLSocketException add are kept, readable.
     @NonNull
     private static String tagMessage(@NonNull Throwable err) {
         // CouchbaseLiteException.toString() is "CouchbaseLiteException{domain, code: message".
@@ -413,13 +414,24 @@ public final class Log {
 
         final String name = err.getClass().getName();
         final String msg = err.getLocalizedMessage();
-        final String desc = (msg == null) ? name : name + ": " + tagUserData(msg);
+        final String desc = (msg == null) ? name : name + ": " + tagErrorMessage(err, msg);
 
         if (!(err instanceof CBLSocketException)) { return desc; }
 
         // CBLSocketException.toString() is "[domain, code]: " + Throwable.toString()
         final CBLSocketException e = (CBLSocketException) err;
         return "[" + e.getDomain() + ", " + e.getCode() + "]: " + desc;
+    }
+
+    // LiteCoreException.getMessage() is "message [domain, code]": the domain and code are kept, readable.
+    @NonNull
+    private static String tagErrorMessage(@NonNull Throwable err, @NonNull String msg) {
+        if (err instanceof LiteCoreException) {
+            final LiteCoreException e = (LiteCoreException) err;
+            final String codes = " [" + e.getDomain() + ", " + e.getCode() + "]";
+            if (msg.endsWith(codes)) { return tagUserData(msg.substring(0, msg.length() - codes.length())) + codes; }
+        }
+        return tagUserData(msg);
     }
 
     // Tags already in the message are removed: the whole message is user data.
