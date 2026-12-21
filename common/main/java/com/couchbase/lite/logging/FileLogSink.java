@@ -75,15 +75,17 @@ public class FileLogSink extends AbstractLogSink {
             final File logDir = new File(logDirPath);
             if (logDir.exists()) {
                 if (!logDir.isDirectory()) {
-                    Log.w(LogDomain.DATABASE, logDir.getAbsolutePath() + " is not a directory");
+                    Log.w(LogDomain.DATABASE, Log.sd(logDir.getAbsolutePath()) + " is not a directory");
                 }
             }
             else {
                 if (!logDir.mkdirs()) {
-                    Log.w(LogDomain.DATABASE, "Cannot create log directory: " + logDir.getAbsolutePath());
+                    Log.w(LogDomain.DATABASE, "Cannot create log directory: " + Log.sd(logDir.getAbsolutePath()));
                 }
             }
-            if (!logDir.canWrite()) { Log.w(LogDomain.DATABASE, logDir.getAbsolutePath() + " is not writable"); }
+            if (!logDir.canWrite()) {
+                Log.w(LogDomain.DATABASE, Log.sd(logDir.getAbsolutePath()) + " is not writable");
+            }
 
             this.directory = logDirPath;
 

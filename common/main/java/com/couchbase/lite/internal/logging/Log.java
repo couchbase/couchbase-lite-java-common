@@ -24,10 +24,13 @@ import java.io.StringWriter;
 import java.util.Collections;
 import java.util.FormatterClosedException;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.IllegalFormatException;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
+import com.couchbase.lite.CouchbaseLiteException;
 import com.couchbase.lite.LogDomain;
 import com.couchbase.lite.LogLevel;
 import com.couchbase.lite.internal.CouchbaseLiteInternal;
@@ -282,12 +285,37 @@ public final class Log {
         return String.format(Locale.ENGLISH, lookupStandardMessage(msg), args);
     }
 
+    // When user data is tagged, the message of the exception (and of each cause) is tagged as user data.
+    // The class name, the stack and the error code (if toString() has it) stay readable.
     @NonNull
     public static String formatStackTrace(@NonNull Throwable err) {
-        final StringWriter sw = new StringWriter();
-        err.printStackTrace(new PrintWriter(sw));
-        return System.lineSeparator() + sw;
+        if (!LogTagging.isTagged(LogTagCategory.USER_DATA)) {
+            final StringWriter sw = new StringWriter();
+            err.printStackTrace(new PrintWriter(sw));
+            return System.lineSeparator() + sw;
+        }
+
+        final StringBuilder buf = new StringBuilder();
+        formatThrowable(
+            buf,
+            err,
+            "",
+            "",
+            new StackTraceElement[0],
+            Collections.newSetFromMap(new IdentityHashMap<>()));
+        return buf.append(System.lineSeparator()).toString();
     }
+
+    // Mark a value in a log message, for log redaction.  The wrapper adds the tags in toString(),
+    // only if that category is tagged, so it costs nothing when the message isn't logged.
+    @NonNull
+    public static Object ud(@Nullable Object value) { return new TaggedValue(LogTagCategory.USER_DATA, value); }
+
+    @NonNull
+    public static Object sd(@Nullable Object value) { return new TaggedValue(LogTagCategory.SYSTEM_DATA, value); }
+
+    @NonNull
+    public static Object md(@Nullable Object value) { return new TaggedValue(LogTagCategory.METADATA, value); }
 
     @VisibleForTesting
     public static void setStandardErrorMessages(@NonNull Map<String, String> stdErrMsgs) {
@@ -326,5 +354,91 @@ public final class Log {
         try { return String.format(Locale.ENGLISH, msg, args); }
         catch (IllegalFormatException | FormatterClosedException ignore) { }
         return msg;
+    }
+
+    // Same layout as Throwable.printStackTrace(), with the message tagged.
+    private static void formatThrowable(
+        @NonNull StringBuilder buf,
+        @NonNull Throwable err,
+        @NonNull String caption,
+        @NonNull String prefix,
+        @NonNull StackTraceElement[] enclosingTrace,
+        @NonNull Set<Throwable> seen) {
+        final String nl = System.lineSeparator();
+        if (!seen.add(err)) {
+            buf.append(nl).append(prefix).append(caption).append("[CIRCULAR REFERENCE: ")
+                .append(tagMessage(err)).append(']');
+            return;
+        }
+
+        // frames that are the same as the enclosing trace are printed as "... n more"
+        final StackTraceElement[] trace = err.getStackTrace();
+        int m = trace.length - 1;
+        int n = enclosingTrace.length - 1;
+        while ((m >= 0) && (n >= 0) && trace[m].equals(enclosingTrace[n])) {
+            m--;
+            n--;
+        }
+        final int framesInCommon = trace.length - 1 - m;
+
+        buf.append(nl).append(prefix).append(caption).append(tagMessage(err));
+        for (int i = 0; i <= m; i++) { buf.append(nl).append(prefix).append("\tat ").append(trace[i]); }
+        if (framesInCommon > 0) {
+            buf.append(nl).append(prefix).append("\t... ").append(framesInCommon).append(" more");
+        }
+
+        for (Throwable suppressed: err.getSuppressed()) {
+            formatThrowable(buf, suppressed, "Suppressed: ", prefix + "\t", trace, seen);
+        }
+
+        final Throwable cause = err.getCause();
+        if (cause != null) { formatThrowable(buf, cause, "Caused by: ", prefix, trace, seen); }
+    }
+
+    // Tag the message inside err.toString(), so the class name and anything else toString() adds stay readable.
+    // Tags already in the message are removed: the whole message is user data.
+    @NonNull
+    private static String tagMessage(@NonNull Throwable err) {
+        final String desc = err.toString();
+        final String msg = err.getLocalizedMessage();
+        if ((msg == null) || msg.isEmpty()) { return desc; }
+
+        final int i = desc.lastIndexOf(msg);
+        if (i < 0) {
+            // CouchbaseLiteException.getMessage() adds the domain, code and version, so toString() doesn't contain it.
+            // Keep the domain and code readable, and tag the rest.
+            if (err instanceof CouchbaseLiteException) {
+                final CouchbaseLiteException e = (CouchbaseLiteException) err;
+                final String prefix = "CouchbaseLiteException{" + e.getDomain() + ", " + e.getCode() + ": ";
+                if (desc.startsWith(prefix)) {
+                    final String rest = LogTagCategory.removeTags(desc.substring(prefix.length()));
+                    return prefix + LogTagCategory.USER_DATA.tag(rest);
+                }
+            }
+            return desc;
+        }
+
+        return desc.substring(0, i)
+            + LogTagCategory.USER_DATA.tag(LogTagCategory.removeTags(msg))
+            + desc.substring(i + msg.length());
+    }
+
+    private static final class TaggedValue {
+        @NonNull
+        private final LogTagCategory category;
+        @Nullable
+        private final Object value;
+
+        TaggedValue(@NonNull LogTagCategory category, @Nullable Object value) {
+            this.category = category;
+            this.value = value;
+        }
+
+        @NonNull
+        @Override
+        public String toString() {
+            final String str = String.valueOf(value);
+            return LogTagging.isTagged(category) ? category.tag(str) : str;
+        }
     }
 }

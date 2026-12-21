@@ -106,7 +106,7 @@ public final class FLArray {
                         "Expecting type %s but got %s(%s). Ignored.",
                         klass.getSimpleName(),
                         (val == null) ? "-" : val.getClass().getSimpleName(),
-                        val);
+                        Log.ud(val));
                 }
                 itr.next();
             }

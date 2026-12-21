@@ -367,7 +367,7 @@ public abstract class AbstractCBLWebSocket implements SocketFromCore, SocketFrom
     @Override
     @NonNull
     public String toString() {
-        return "CBLWebSocket@" + ClassUtils.objId(this) + "{" + toCore + " <=> " + toRemote + "(" + uri + ")}";
+        return "CBLWebSocket@" + ClassUtils.objId(this) + "{" + toCore + " <=> " + toRemote + "(" + Log.ud(uri) + ")}";
     }
 
     @Nullable
@@ -390,7 +390,7 @@ public abstract class AbstractCBLWebSocket implements SocketFromCore, SocketFrom
 
     @Override
     public void close() {
-        Log.d(LOG_DOMAIN, "%s.close: %s", this, uri);
+        Log.d(LOG_DOMAIN, "%s.close: %s", this, Log.ud(uri));
         toCore.requestCoreClose((new CloseStatus(C4Constants.WebSocketError.GOING_AWAY, "Closed by client")));
     }
 
@@ -565,7 +565,7 @@ public abstract class AbstractCBLWebSocket implements SocketFromCore, SocketFrom
 
     public void gotPeerCertificate(@NonNull List<Certificate> certs, @NonNull String hostname)
         throws CertificateException {
-        Log.d(LOG_DOMAIN, "%s.gotPeerCertificate: %s", this, hostname);
+        Log.d(LOG_DOMAIN, "%s.gotPeerCertificate: %s", this, Log.md(hostname));
         if (!toCore.gotPeerCertificate(CertUtils.toBytes(certs), hostname)) {
             throw new CertificateException("Server certificate authentication failed");
         }
@@ -849,7 +849,7 @@ public abstract class AbstractCBLWebSocket implements SocketFromCore, SocketFrom
     @SuppressFBWarnings("RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE")
     @Nullable
     private Request authenticate(@NonNull Response resp, @NonNull String header, @NonNull String cred) {
-        Log.d(LOG_DOMAIN, "%s.authenticate: %s", this, resp);
+        Log.d(LOG_DOMAIN, "%s.authenticate: %s", this, Log.ud(resp));
 
         // If failed 3 times, give up.
         if (responseCount(resp) >= MAX_AUTH_RETRIES) { return null; }

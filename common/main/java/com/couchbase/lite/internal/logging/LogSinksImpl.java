@@ -65,7 +65,7 @@ public final class LogSinksImpl implements LogSinks {
         ((AbstractLogSink) consoleLogSink).writeLog(
             LogLevel.INFO,
             LogDomain.DATABASE,
-            CouchbaseLiteInternal.PLATFORM + " Initialized: " + CBLVersion.getVersionInfo());
+            CouchbaseLiteInternal.PLATFORM + " Initialized: " + Log.sd(CBLVersion.getVersionInfo()));
 
         LOG_SINKS.set(logSinks);
 
@@ -179,7 +179,7 @@ public final class LogSinksImpl implements LogSinks {
                     newSink.getMaxKeptFiles(),
                     newSink.getMaxFileSize(),
                     newSink.isPlainText(),
-                    CBLVersion.getVersionInfo());
+                    Log.sd(CBLVersion.getVersionInfo()).toString());
             }
         }
 

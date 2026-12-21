@@ -513,7 +513,7 @@ public final class Collection extends BaseCollection
 
     @NonNull
     @Override
-    public String toString() { return c4Collection.getDb() + "." + getFullName(); }
+    public String toString() { return c4Collection.getDb() + "." + Log.md(getFullName()); }
 
     @Override
     public boolean equals(Object o) {

@@ -203,7 +203,7 @@ public final class C4Socket extends C4Peer implements SocketToCore {
     // This method is used by reflection.  Don't change its signature.
     // Called only in NO_FRAMING mode
     static void requestClose(long peer, int status, @Nullable String message) {
-        Log.d(LOG_DOMAIN, "^C4Socket.requestClose@%x(%d): '%s'", peer, status, message);
+        Log.d(LOG_DOMAIN, "^C4Socket.requestClose@%x(%d): '%s'", peer, status, Log.ud(message));
         withSocket(
             peer,
             "requestClose",
@@ -350,7 +350,7 @@ public final class C4Socket extends C4Peer implements SocketToCore {
 
     @Override
     public boolean gotPeerCertificate(@NonNull byte[] certData, @NonNull String hostname) {
-        Log.d(LOG_DOMAIN, "%s.gotPeerCertificate: %d, %s", this, certData.length, hostname);
+        Log.d(LOG_DOMAIN, "%s.gotPeerCertificate: %d, %s", this, certData.length, Log.md(hostname));
         return withPeerOrDefault(false, peer -> impl.nGotPeerCertificate(peer, certData, hostname));
     }
 
@@ -377,13 +377,13 @@ public final class C4Socket extends C4Peer implements SocketToCore {
 
     @Override
     public void requestCoreClose(@NonNull CloseStatus status) {
-        Log.d(LOG_DOMAIN, "%s.requestCoreClose(%d): '%s'", this, status.code, status.message);
+        Log.d(LOG_DOMAIN, "%s.requestCoreClose(%d): '%s'", this, status.code, Log.ud(status.message));
         voidWithPeerOrThrow(peer -> impl.nCloseRequested(peer, status.code, status.message));
     }
 
     @Override
     public void closeCore(@NonNull CloseStatus status) {
-        Log.d(LOG_DOMAIN, "%s.closeCore(%d, %d): '%s'", this, status.domain, status.code, status.message);
+        Log.d(LOG_DOMAIN, "%s.closeCore(%d, %d): '%s'", this, status.domain, status.code, Log.ud(status.message));
         release(status);
     }
 

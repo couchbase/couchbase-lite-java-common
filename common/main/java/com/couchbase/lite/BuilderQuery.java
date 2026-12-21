@@ -80,7 +80,7 @@ abstract class BuilderQuery extends AbstractQuery {
     @Override
     protected final C4Query prepQueryLocked(@NonNull AbstractDatabase db) throws CouchbaseLiteException {
         final String json = marshalAsJSONSafely();
-        Log.d(DOMAIN, "JSON query: %s", json);
+        Log.d(DOMAIN, "JSON query: %s", Log.ud(json));
         if (json == null) { throw new CouchbaseLiteException("Failed to generate JSON query."); }
 
         try { return db.createJsonQuery(json); }

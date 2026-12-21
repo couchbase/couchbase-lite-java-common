@@ -53,7 +53,7 @@ public class C4DocumentObserver extends C4NativePeer {
     static void callback(long token, long seq, @Nullable String docId) {
         Log.d(
             LogDomain.DATABASE,
-            "C4CollectionDocObserver.callback @0x%x: %s (5d)", token, docId, seq);
+            "C4CollectionDocObserver.callback @0x%x: %s (5d)", token, Log.ud(docId), seq);
 
         final C4DocumentObserver observer = BOUND_OBSERVERS.getBinding(token);
         if (observer == null) { return; }

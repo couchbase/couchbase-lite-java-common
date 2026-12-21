@@ -42,6 +42,7 @@ import com.couchbase.lite.internal.core.peers.LockManager;
 import com.couchbase.lite.internal.fleece.FLEncoder;
 import com.couchbase.lite.internal.fleece.FLSharedKeys;
 import com.couchbase.lite.internal.fleece.FLSliceResult;
+import com.couchbase.lite.internal.logging.Log;
 import com.couchbase.lite.internal.sockets.MessageFraming;
 import com.couchbase.lite.internal.utils.Preconditions;
 
@@ -352,7 +353,7 @@ public abstract class C4Database extends C4Peer {
 
     @NonNull
     @Override
-    public String toString() { return name + "@" + super.toString(); }
+    public String toString() { return Log.md(name) + "@" + super.toString(); }
 
     // - Lifecycle
 

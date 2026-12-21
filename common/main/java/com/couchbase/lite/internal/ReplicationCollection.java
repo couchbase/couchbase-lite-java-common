@@ -117,8 +117,8 @@ public final class ReplicationCollection implements AutoCloseable {
             LOG_DOMAIN,
             "Running %s filter for doc %s@%s, %s@%s",
             (isPush ? "push" : "pull"),
-            docID,
-            revID,
+            Log.ud(docID),
+            Log.md(revID),
             collToken,
             coll);
 
@@ -126,7 +126,7 @@ public final class ReplicationCollection implements AutoCloseable {
         if (coll == null) {
             Log.w(LOG_DOMAIN,
                     "Rejecting filter request for unrecognized collection %s.%s, returning false",
-                    scope, name);
+                    Log.md(scope), Log.md(name));
             return false;
         }
 
@@ -144,7 +144,7 @@ public final class ReplicationCollection implements AutoCloseable {
         if ((docID == null) || (revID == null)) {
             Log.w(LOG_DOMAIN,
                     "Rejecting filter request with null docID or revID: %s/%s, returning false",
-                    docID, revID);
+                    Log.ud(docID), Log.md(revID));
             return false;
         }
 
@@ -289,7 +289,7 @@ public final class ReplicationCollection implements AutoCloseable {
     @Override
     public String toString() {
         return "ReplicationCollection{@" + Long.toHexString(token)
-            + scope + "." + name
+            + Log.md(scope + "." + name)
             + "("
             + ((c4PullFilter != null) ? "<" : "")
             + ((resolver != null) ? "!" : "")

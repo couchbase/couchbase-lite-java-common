@@ -182,7 +182,7 @@ public abstract class AbstractReplicator extends BaseReplicator
      * Note: Replicators <b>cannot</b> be started from within a <code>Database.inBatch()</code> block.
      */
     public void start(boolean resetCheckpoint) {
-        Log.i(LOG_DOMAIN, "Replicator(%s) starting: %s", getId(), this);
+        Log.i(LOG_DOMAIN, "Replicator(%s) starting: %s => %s", getId(), this, Log.ud(config.getTarget()));
 
         final ConflictResolverService toRegister;
         synchronized (getReplicatorLock()) {
@@ -642,7 +642,7 @@ public abstract class AbstractReplicator extends BaseReplicator
             rDoc.getError(),
             getId(),
             cancelled ? "cancelled" : "completed",
-            rDoc.getID());
+            Log.ud(rDoc.getID()));
 
         List<C4ReplicatorStatus> pendingNotifications = null;
         synchronized (getReplicatorLock()) {
@@ -910,10 +910,10 @@ public abstract class AbstractReplicator extends BaseReplicator
             LOG_DOMAIN,
             "%s: found conflicting version of '%s.%s.%s#%s'",
             getId(),
-            db.getName(),
-            rDoc.getScope(),
-            rDoc.getCollection(),
-            rDoc.getID());
+            Log.md(db.getName()),
+            Log.md(rDoc.getScope()),
+            Log.md(rDoc.getCollection()),
+            Log.ud(rDoc.getID()));
 
         // Capture the current resolver under the lock — the field may be swapped by start()
         final ConflictResolverService service;
@@ -959,7 +959,7 @@ public abstract class AbstractReplicator extends BaseReplicator
     private void setServerCertificates(List<Certificate> certificates) { serverCertificates.set(certificates); }
 
     @NonNull
-    private String description() { return baseDesc() + ", " + getDatabase() + " => " + config.getTarget() + "}"; }
+    private String description() { return baseDesc() + ", " + getDatabase() + "}"; }
 
     // keep this around
     @NonNull

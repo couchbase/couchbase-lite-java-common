@@ -48,7 +48,7 @@ final class N1qlQuery extends AbstractQuery {
     @NonNull
     @Override
     protected C4Query prepQueryLocked(@NonNull AbstractDatabase db) throws CouchbaseLiteException {
-        Log.d(DOMAIN, "N1QL query: %s", n1ql);
+        Log.d(DOMAIN, "N1QL query: %s", Log.ud(n1ql));
         if (StringUtils.isEmpty(n1ql)) { throw new CouchbaseLiteException("Query is null or empty."); }
         try { return db.createN1qlQuery(n1ql); }
         catch (LiteCoreException e) { throw CouchbaseLiteException.convertException(e); }
