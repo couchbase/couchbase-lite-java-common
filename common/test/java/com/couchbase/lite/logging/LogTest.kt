@@ -15,6 +15,8 @@ import com.couchbase.lite.internal.core.C4TestUtils
 import com.couchbase.lite.internal.core.CBLVersion
 import com.couchbase.lite.internal.logging.Log
 import com.couchbase.lite.internal.logging.LogSinksImpl
+import com.couchbase.lite.internal.logging.LogTagCategory
+import com.couchbase.lite.internal.logging.LogTagging
 import com.couchbase.lite.internal.logging.writeToLog
 import org.junit.After
 import org.junit.Assert
@@ -30,6 +32,9 @@ import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+
+// User data is tagged in EE (by default) and never in CE
+private fun ud(value: String) = if (LogTagging.isTagged(LogTagCategory.USER_DATA)) "<ud>$value</ud>" else value
 
 private class ConsoleLogSinkDelegate : ConsoleLogSink.Delegate {
     private val buf = StringBuilder()
@@ -448,6 +453,7 @@ class LogTest : BaseDbTest() {
     @Test
     fun testBasicLogFormatting() {
         val nl = System.lineSeparator()
+        val whoops = "java.lang.Exception: " + ud("whoops")
 
         val sink = SingleLineLogSink(Log.LOG_HEADER + "$$\$TEST")
         LogSinks.get().custom = sink
@@ -460,7 +466,7 @@ class LogTest : BaseDbTest() {
         Assert.assertNotNull(msg)
         Assert.assertTrue(
             msg!!.startsWith(
-                Log.LOG_HEADER + "$$\$TEST DEBUG" + nl + "java.lang.Exception: whoops" + System.lineSeparator()
+                Log.LOG_HEADER + "$$\$TEST DEBUG" + nl + whoops + System.lineSeparator()
             )
         )
 
@@ -472,8 +478,34 @@ class LogTest : BaseDbTest() {
         msg = sink.awaitMessage()
         Assert.assertNotNull(msg)
         Assert.assertTrue(
-            msg!!.startsWith(Log.LOG_HEADER + "$$\$TEST DEBUG arg 1 3.00" + nl + "java.lang.Exception: whoops" + nl)
+            msg!!.startsWith(Log.LOG_HEADER + "$$\$TEST DEBUG arg 1 3.00" + nl + whoops + nl)
         )
+    }
+
+    // A tagged value in a message that isn't logged is never formatted
+    @Test
+    fun testTaggedValueNotFormattedWhenNotLogged() {
+        var formatted = false
+        val value = object {
+            override fun toString(): String {
+                formatted = true
+                return "value"
+            }
+        }
+
+        // no sinks: nothing is logged
+        val sinks = LogSinks.get()
+        sinks.console = null
+        sinks.file = null
+        sinks.custom = null
+        Log.w(LogDomain.DATABASE, "$$\$TEST %s", Log.ud(value))
+        Assert.assertFalse(formatted)
+
+        val sink = SingleLineLogSink(Log.LOG_HEADER + "$$\$TEST")
+        sinks.custom = sink
+        Log.w(LogDomain.DATABASE, "$$\$TEST %s", Log.ud(value))
+        Assert.assertEquals(Log.LOG_HEADER + "$$\$TEST " + ud("value"), sink.awaitMessage())
+        Assert.assertTrue(formatted)
     }
 
     @Test
@@ -522,6 +554,7 @@ class LogTest : BaseDbTest() {
     @Test
     fun testLogStandardErrorWithFormatting() {
         val nl = System.lineSeparator()
+        val whoops = "java.lang.Exception: " + ud("whoops")
 
         Log.setStandardErrorMessages(mapOf("FOO" to "$$\$TEST DEBUG %2\$s %1\$d %3$.2f"))
 
@@ -534,7 +567,7 @@ class LogTest : BaseDbTest() {
         val msg = logger.awaitMessage()
         Assert.assertNotNull(msg)
         Assert.assertTrue(
-            msg!!.startsWith(Log.LOG_HEADER + "$$\$TEST DEBUG arg 1 3.00" + nl + "java.lang.Exception: whoops" + nl)
+            msg!!.startsWith(Log.LOG_HEADER + "$$\$TEST DEBUG arg 1 3.00" + nl + whoops + nl)
         )
     }
 
