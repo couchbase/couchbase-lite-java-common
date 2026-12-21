@@ -17,8 +17,6 @@ package com.couchbase.lite.internal.logging;
 
 import androidx.annotation.NonNull;
 
-import java.util.regex.Pattern;
-
 
 /**
  * Categories of data that can be tagged in log messages, for log redaction.
@@ -27,12 +25,6 @@ public enum LogTagCategory {
     USER_DATA("ud"),
     SYSTEM_DATA("sd"),
     METADATA("md");
-
-    private static final Pattern TAGS = Pattern.compile("</?(ud|sd|md)>");
-
-    // Remove all tags from a string, so it can be tagged as a whole, without nesting tags.
-    @NonNull
-    public static String removeTags(@NonNull String value) { return TAGS.matcher(value).replaceAll(""); }
 
     @NonNull
     private final String tag;

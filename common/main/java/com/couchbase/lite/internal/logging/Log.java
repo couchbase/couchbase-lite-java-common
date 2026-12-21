@@ -397,47 +397,41 @@ public final class Log {
         if (cause != null) { formatThrowable(buf, cause, "Caused by: ", prefix, trace, seen); }
     }
 
-    // The first line of an exception, as printStackTrace() writes it, with the message tagged.
-    // It is built from the class name and the message: err.toString() isn't used, because a custom toString()
-    // can add anything (SAXException adds its cause).  Only the domain and code that CouchbaseLiteException,
-    // LiteCoreException and CBLSocketException add are kept, readable.
+    // The first line of an exception, with only its message tagged.  It is built here, not taken from toString():
+    // a custom toString() can add anything (SAXException adds its cause).  For our exceptions, the domain and code
+    // stay readable, where their toString() puts them.
     @NonNull
     private static String tagMessage(@NonNull Throwable err) {
-        // CouchbaseLiteException.toString() is "CouchbaseLiteException{domain, code: message".
-        // Its getMessage() adds the domain, code and version, so the message is taken from toString().
+        final LogTagCategory ud = LogTagCategory.USER_DATA;
+
+        // toString(): "CouchbaseLiteException{domain, code: message"  (getMessage() also adds the version)
         if (err instanceof CouchbaseLiteException) {
             final CouchbaseLiteException e = (CouchbaseLiteException) err;
-            final String prefix = "CouchbaseLiteException{" + e.getDomain() + ", " + e.getCode() + ": ";
+            final String head = "CouchbaseLiteException{" + e.getDomain() + ", " + e.getCode() + ": ";
             final String desc = e.toString();
-            if (desc.startsWith(prefix)) { return prefix + tagUserData(desc.substring(prefix.length())); }
+            if (desc.startsWith(head)) { return head + ud.tag(desc.substring(head.length())); }
         }
 
         final String name = err.getClass().getName();
         final String msg = err.getLocalizedMessage();
-        final String desc = (msg == null) ? name : name + ": " + tagErrorMessage(err, msg);
+        if (msg == null) { return name; }
 
-        if (!(err instanceof CBLSocketException)) { return desc; }
-
-        // CBLSocketException.toString() is "[domain, code]: " + Throwable.toString()
-        final CBLSocketException e = (CBLSocketException) err;
-        return "[" + e.getDomain() + ", " + e.getCode() + "]: " + desc;
-    }
-
-    // LiteCoreException.getMessage() is "message [domain, code]": the domain and code are kept, readable.
-    @NonNull
-    private static String tagErrorMessage(@NonNull Throwable err, @NonNull String msg) {
+        // getMessage(): "message [domain, code]"
         if (err instanceof LiteCoreException) {
             final LiteCoreException e = (LiteCoreException) err;
             final String codes = " [" + e.getDomain() + ", " + e.getCode() + "]";
-            if (msg.endsWith(codes)) { return tagUserData(msg.substring(0, msg.length() - codes.length())) + codes; }
+            if (msg.endsWith(codes)) {
+                return name + ": " + ud.tag(msg.substring(0, msg.length() - codes.length())) + codes;
+            }
         }
-        return tagUserData(msg);
-    }
 
-    // Tags already in the message are removed: the whole message is user data.
-    @NonNull
-    private static String tagUserData(@NonNull String msg) {
-        return LogTagCategory.USER_DATA.tag(LogTagCategory.removeTags(msg));
+        // toString(): "[domain, code]: " + Throwable.toString()
+        if (err instanceof CBLSocketException) {
+            final CBLSocketException e = (CBLSocketException) err;
+            return "[" + e.getDomain() + ", " + e.getCode() + "]: " + name + ": " + ud.tag(msg);
+        }
+
+        return name + ": " + ud.tag(msg);
     }
 
     private static final class TaggedValue {
