@@ -17,6 +17,9 @@ public final class NativeC4Log implements C4Log.NativeImpl {
     public void nSetCallbackLevel(int level) { setCallbackLevel(level); }
 
     @Override
+    public void nSetTagging(int flags) { setTagging(flags); }
+
+    @Override
     public void nSetBinaryFileLevel(int level) { setBinaryFileLevel(level); }
 
     @Override
@@ -38,6 +41,8 @@ public final class NativeC4Log implements C4Log.NativeImpl {
     //-------------------------------------------------------------------------
 
     private static native void log(@NonNull String domain, int level, @NonNull String message);
+
+    private static native void setTagging(int flags);
 
     private static native void setLevel(@NonNull String domain, int level);
 

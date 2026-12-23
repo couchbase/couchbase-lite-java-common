@@ -22,14 +22,20 @@ import androidx.annotation.NonNull;
  * Categories of data that can be tagged in log messages, for log redaction.
  */
 public enum LogTagCategory {
-    USER_DATA("ud"),
-    SYSTEM_DATA("sd"),
-    METADATA("md");
+    USER_DATA("ud", 0x01),
+    SYSTEM_DATA("sd", 0x02),
+    METADATA("md", 0x04);
 
     @NonNull
     private final String tag;
+    private final int c4Flag;
 
-    LogTagCategory(@NonNull String tag) { this.tag = tag; }
+    LogTagCategory(@NonNull String tag, int c4Flag) {
+        this.tag = tag;
+        this.c4Flag = c4Flag;
+    }
+
+    public int getC4Flag() { return c4Flag; }
 
     // A "</" inside the value is escaped as "<\/", so that the value can't end the tagged part early:
     // "a</ud>b" is tagged as "<ud>a<\/ud>b</ud>".  It is one pass, and it can't make a new "</".

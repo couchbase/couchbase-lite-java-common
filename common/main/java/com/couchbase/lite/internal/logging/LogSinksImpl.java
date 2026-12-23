@@ -17,7 +17,6 @@ package com.couchbase.lite.internal.logging;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.VisibleForTesting;
 
 import java.util.HashSet;
 import java.util.Objects;
@@ -256,7 +255,6 @@ public final class LogSinksImpl implements LogSinks {
         return (logLevel.get().compareTo(level) <= 0) && logDomains.get().contains(domain);
     }
 
-    @VisibleForTesting
     @NonNull
     public C4Log getC4Log() { return c4Log; }
 
