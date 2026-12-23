@@ -41,6 +41,7 @@ import com.couchbase.lite.internal.fleece.FLValue;
 import com.couchbase.lite.internal.listener.ChangeListenerToken;
 import com.couchbase.lite.internal.listener.Listenable;
 import com.couchbase.lite.internal.logging.Log;
+import com.couchbase.lite.internal.logging.LogTagging;
 import com.couchbase.lite.internal.utils.Fn;
 import com.couchbase.lite.internal.utils.Preconditions;
 
@@ -513,7 +514,7 @@ public final class Collection extends BaseCollection
 
     @NonNull
     @Override
-    public String toString() { return c4Collection.getDb() + "." + Log.md(getFullName()); }
+    public String toString() { return c4Collection.getDb() + "." + LogTagging.md(getFullName()); }
 
     @Override
     public boolean equals(Object o) {

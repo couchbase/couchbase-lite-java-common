@@ -28,6 +28,7 @@ import org.json.JSONException;
 
 import com.couchbase.lite.internal.core.C4Query;
 import com.couchbase.lite.internal.logging.Log;
+import com.couchbase.lite.internal.logging.LogTagging;
 import com.couchbase.lite.internal.utils.ClassUtils;
 import com.couchbase.lite.internal.utils.JSONUtils;
 
@@ -80,7 +81,7 @@ abstract class BuilderQuery extends AbstractQuery {
     @Override
     protected final C4Query prepQueryLocked(@NonNull AbstractDatabase db) throws CouchbaseLiteException {
         final String json = marshalAsJSONSafely();
-        Log.d(DOMAIN, "JSON query: %s", Log.ud(json));
+        Log.d(DOMAIN, "JSON query: %s", LogTagging.ud(json));
         if (json == null) { throw new CouchbaseLiteException("Failed to generate JSON query."); }
 
         try { return db.createJsonQuery(json); }

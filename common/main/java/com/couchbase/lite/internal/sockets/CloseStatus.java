@@ -18,7 +18,7 @@ package com.couchbase.lite.internal.sockets;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.couchbase.lite.internal.logging.Log;
+import com.couchbase.lite.internal.logging.LogTagging;
 import com.couchbase.lite.internal.utils.ClassUtils;
 
 
@@ -39,7 +39,7 @@ public class CloseStatus {
 
     @NonNull
     @Override
-    public String toString() { return "CloseStatus{" + domain + ":" + code + ", " + Log.ud(message) + "}"; }
+    public String toString() { return "CloseStatus{" + domain + ":" + code + ", " + LogTagging.ud(message) + "}"; }
 
     @Override
     public boolean equals(Object o) {

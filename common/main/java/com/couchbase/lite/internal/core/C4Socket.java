@@ -28,6 +28,7 @@ import com.couchbase.lite.internal.CouchbaseLiteInternal;
 import com.couchbase.lite.internal.core.impl.NativeC4Socket;
 import com.couchbase.lite.internal.core.peers.WeakPeerBinding;
 import com.couchbase.lite.internal.logging.Log;
+import com.couchbase.lite.internal.logging.LogTagging;
 import com.couchbase.lite.internal.sockets.CBLSocketException;
 import com.couchbase.lite.internal.sockets.CloseStatus;
 import com.couchbase.lite.internal.sockets.MessageFraming;
@@ -203,7 +204,7 @@ public final class C4Socket extends C4Peer implements SocketToCore {
     // This method is used by reflection.  Don't change its signature.
     // Called only in NO_FRAMING mode
     static void requestClose(long peer, int status, @Nullable String message) {
-        Log.d(LOG_DOMAIN, "^C4Socket.requestClose@%x(%d): '%s'", peer, status, Log.ud(message));
+        Log.d(LOG_DOMAIN, "^C4Socket.requestClose@%x(%d): '%s'", peer, status, LogTagging.ud(message));
         withSocket(
             peer,
             "requestClose",
@@ -350,7 +351,7 @@ public final class C4Socket extends C4Peer implements SocketToCore {
 
     @Override
     public boolean gotPeerCertificate(@NonNull byte[] certData, @NonNull String hostname) {
-        Log.d(LOG_DOMAIN, "%s.gotPeerCertificate: %d, %s", this, certData.length, Log.md(hostname));
+        Log.d(LOG_DOMAIN, "%s.gotPeerCertificate: %d, %s", this, certData.length, LogTagging.md(hostname));
         return withPeerOrDefault(false, peer -> impl.nGotPeerCertificate(peer, certData, hostname));
     }
 
@@ -377,13 +378,19 @@ public final class C4Socket extends C4Peer implements SocketToCore {
 
     @Override
     public void requestCoreClose(@NonNull CloseStatus status) {
-        Log.d(LOG_DOMAIN, "%s.requestCoreClose(%d): '%s'", this, status.code, Log.ud(status.message));
+        Log.d(LOG_DOMAIN, "%s.requestCoreClose(%d): '%s'", this, status.code, LogTagging.ud(status.message));
         voidWithPeerOrThrow(peer -> impl.nCloseRequested(peer, status.code, status.message));
     }
 
     @Override
     public void closeCore(@NonNull CloseStatus status) {
-        Log.d(LOG_DOMAIN, "%s.closeCore(%d, %d): '%s'", this, status.domain, status.code, Log.ud(status.message));
+        Log.d(
+            LOG_DOMAIN,
+            "%s.closeCore(%d, %d): '%s'",
+            this,
+            status.domain,
+            status.code,
+            LogTagging.ud(status.message));
         release(status);
     }
 

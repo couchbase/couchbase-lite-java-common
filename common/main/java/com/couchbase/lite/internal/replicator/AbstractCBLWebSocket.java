@@ -73,6 +73,7 @@ import com.couchbase.lite.internal.core.peers.TaggedWeakPeerBinding;
 import com.couchbase.lite.internal.fleece.FLEncoder;
 import com.couchbase.lite.internal.fleece.FLValue;
 import com.couchbase.lite.internal.logging.Log;
+import com.couchbase.lite.internal.logging.LogTagging;
 import com.couchbase.lite.internal.sockets.CBLSocketException;
 import com.couchbase.lite.internal.sockets.CloseStatus;
 import com.couchbase.lite.internal.sockets.OkHttpSocket;
@@ -367,7 +368,8 @@ public abstract class AbstractCBLWebSocket implements SocketFromCore, SocketFrom
     @Override
     @NonNull
     public String toString() {
-        return "CBLWebSocket@" + ClassUtils.objId(this) + "{" + toCore + " <=> " + toRemote + "(" + Log.ud(uri) + ")}";
+        return "CBLWebSocket@" + ClassUtils.objId(this)
+            + "{" + toCore + " <=> " + toRemote + "(" + LogTagging.ud(uri) + ")}";
     }
 
     @Nullable
@@ -390,7 +392,7 @@ public abstract class AbstractCBLWebSocket implements SocketFromCore, SocketFrom
 
     @Override
     public void close() {
-        Log.d(LOG_DOMAIN, "%s.close: %s", this, Log.ud(uri));
+        Log.d(LOG_DOMAIN, "%s.close: %s", this, LogTagging.ud(uri));
         toCore.requestCoreClose((new CloseStatus(C4Constants.WebSocketError.GOING_AWAY, "Closed by client")));
     }
 
@@ -565,7 +567,7 @@ public abstract class AbstractCBLWebSocket implements SocketFromCore, SocketFrom
 
     public void gotPeerCertificate(@NonNull List<Certificate> certs, @NonNull String hostname)
         throws CertificateException {
-        Log.d(LOG_DOMAIN, "%s.gotPeerCertificate: %s", this, Log.md(hostname));
+        Log.d(LOG_DOMAIN, "%s.gotPeerCertificate: %s", this, LogTagging.md(hostname));
         if (!toCore.gotPeerCertificate(CertUtils.toBytes(certs), hostname)) {
             throw new CertificateException("Server certificate authentication failed");
         }
@@ -849,7 +851,7 @@ public abstract class AbstractCBLWebSocket implements SocketFromCore, SocketFrom
     @SuppressFBWarnings("RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE")
     @Nullable
     private Request authenticate(@NonNull Response resp, @NonNull String header, @NonNull String cred) {
-        Log.d(LOG_DOMAIN, "%s.authenticate: %s", this, Log.ud(resp));
+        Log.d(LOG_DOMAIN, "%s.authenticate: %s", this, LogTagging.ud(resp));
 
         // If failed 3 times, give up.
         if (responseCount(resp) >= MAX_AUTH_RETRIES) { return null; }

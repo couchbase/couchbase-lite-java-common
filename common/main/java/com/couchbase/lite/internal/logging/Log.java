@@ -308,17 +308,6 @@ public final class Log {
         return buf.append(System.lineSeparator()).toString();
     }
 
-    // Mark a value in a log message, for log redaction.  The wrapper adds the tags in toString(),
-    // only if that category is tagged, so it costs nothing when the message isn't logged.
-    @NonNull
-    public static Object ud(@Nullable Object value) { return new TaggedValue(LogTagCategory.USER_DATA, value); }
-
-    @NonNull
-    public static Object sd(@Nullable Object value) { return new TaggedValue(LogTagCategory.SYSTEM_DATA, value); }
-
-    @NonNull
-    public static Object md(@Nullable Object value) { return new TaggedValue(LogTagCategory.METADATA, value); }
-
     @VisibleForTesting
     public static void setStandardErrorMessages(@NonNull Map<String, String> stdErrMsgs) {
         errorMessages = Collections.unmodifiableMap(new HashMap<>(stdErrMsgs));
@@ -432,24 +421,5 @@ public final class Log {
         }
 
         return name + ": " + ud.tag(msg);
-    }
-
-    private static final class TaggedValue {
-        @NonNull
-        private final LogTagCategory category;
-        @Nullable
-        private final Object value;
-
-        TaggedValue(@NonNull LogTagCategory category, @Nullable Object value) {
-            this.category = category;
-            this.value = value;
-        }
-
-        @NonNull
-        @Override
-        public String toString() {
-            final String str = String.valueOf(value);
-            return LogTagging.isTagged(category) ? category.tag(str) : str;
-        }
     }
 }

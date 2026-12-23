@@ -498,12 +498,12 @@ class LogTest : BaseDbTest() {
         sinks.console = null
         sinks.file = null
         sinks.custom = null
-        Log.w(LogDomain.DATABASE, "$$\$TEST %s", Log.ud(value))
+        Log.w(LogDomain.DATABASE, "$$\$TEST %s", LogTagging.ud(value))
         Assert.assertFalse(formatted)
 
         val sink = SingleLineLogSink(Log.LOG_HEADER + "$$\$TEST")
         sinks.custom = sink
-        Log.w(LogDomain.DATABASE, "$$\$TEST %s", Log.ud(value))
+        Log.w(LogDomain.DATABASE, "$$\$TEST %s", LogTagging.ud(value))
         Assert.assertEquals(Log.LOG_HEADER + "$$\$TEST " + ud("value"), sink.awaitMessage())
         Assert.assertTrue(formatted)
     }

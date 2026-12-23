@@ -20,6 +20,7 @@ import androidx.annotation.NonNull;
 
 import com.couchbase.lite.internal.core.C4Query;
 import com.couchbase.lite.internal.logging.Log;
+import com.couchbase.lite.internal.logging.LogTagging;
 import com.couchbase.lite.internal.utils.ClassUtils;
 import com.couchbase.lite.internal.utils.Preconditions;
 import com.couchbase.lite.internal.utils.StringUtils;
@@ -48,7 +49,7 @@ final class N1qlQuery extends AbstractQuery {
     @NonNull
     @Override
     protected C4Query prepQueryLocked(@NonNull AbstractDatabase db) throws CouchbaseLiteException {
-        Log.d(DOMAIN, "N1QL query: %s", Log.ud(n1ql));
+        Log.d(DOMAIN, "N1QL query: %s", LogTagging.ud(n1ql));
         if (StringUtils.isEmpty(n1ql)) { throw new CouchbaseLiteException("Query is null or empty."); }
         try { return db.createN1qlQuery(n1ql); }
         catch (LiteCoreException e) { throw CouchbaseLiteException.convertException(e); }

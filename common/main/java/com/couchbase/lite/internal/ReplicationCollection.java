@@ -38,6 +38,7 @@ import com.couchbase.lite.internal.exec.ClientTask;
 import com.couchbase.lite.internal.fleece.FLDict;
 import com.couchbase.lite.internal.fleece.FLEncoder;
 import com.couchbase.lite.internal.logging.Log;
+import com.couchbase.lite.internal.logging.LogTagging;
 
 /*
  * This class is nearly identical to MultipeerReplicationCollection.
@@ -117,8 +118,8 @@ public final class ReplicationCollection implements AutoCloseable {
             LOG_DOMAIN,
             "Running %s filter for doc %s@%s, %s@%s",
             (isPush ? "push" : "pull"),
-            Log.ud(docID),
-            Log.md(revID),
+            LogTagging.ud(docID),
+            LogTagging.md(revID),
             collToken,
             coll);
 
@@ -126,7 +127,7 @@ public final class ReplicationCollection implements AutoCloseable {
         if (coll == null) {
             Log.w(LOG_DOMAIN,
                     "Rejecting filter request for unrecognized collection %s.%s, returning false",
-                    Log.md(scope), Log.md(name));
+                    LogTagging.md(scope), LogTagging.md(name));
             return false;
         }
 
@@ -144,7 +145,7 @@ public final class ReplicationCollection implements AutoCloseable {
         if ((docID == null) || (revID == null)) {
             Log.w(LOG_DOMAIN,
                     "Rejecting filter request with null docID or revID: %s/%s, returning false",
-                    Log.ud(docID), Log.md(revID));
+                    LogTagging.ud(docID), LogTagging.md(revID));
             return false;
         }
 
@@ -289,7 +290,7 @@ public final class ReplicationCollection implements AutoCloseable {
     @Override
     public String toString() {
         return "ReplicationCollection{@" + Long.toHexString(token)
-            + Log.md(scope + "." + name)
+            + LogTagging.md(scope + "." + name)
             + "("
             + ((c4PullFilter != null) ? "<" : "")
             + ((resolver != null) ? "!" : "")

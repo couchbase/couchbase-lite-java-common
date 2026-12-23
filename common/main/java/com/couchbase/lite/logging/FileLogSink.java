@@ -27,6 +27,7 @@ import com.couchbase.lite.LogLevel;
 import com.couchbase.lite.internal.logging.AbstractLogSink;
 import com.couchbase.lite.internal.logging.Log;
 import com.couchbase.lite.internal.logging.LogSinksImpl;
+import com.couchbase.lite.internal.logging.LogTagging;
 import com.couchbase.lite.internal.utils.Preconditions;
 import com.couchbase.lite.internal.utils.Volatile;
 
@@ -75,16 +76,18 @@ public class FileLogSink extends AbstractLogSink {
             final File logDir = new File(logDirPath);
             if (logDir.exists()) {
                 if (!logDir.isDirectory()) {
-                    Log.w(LogDomain.DATABASE, Log.sd(logDir.getAbsolutePath()) + " is not a directory");
+                    Log.w(LogDomain.DATABASE, LogTagging.sd(logDir.getAbsolutePath()) + " is not a directory");
                 }
             }
             else {
                 if (!logDir.mkdirs()) {
-                    Log.w(LogDomain.DATABASE, "Cannot create log directory: " + Log.sd(logDir.getAbsolutePath()));
+                    Log.w(
+                        LogDomain.DATABASE,
+                        "Cannot create log directory: " + LogTagging.sd(logDir.getAbsolutePath()));
                 }
             }
             if (!logDir.canWrite()) {
-                Log.w(LogDomain.DATABASE, Log.sd(logDir.getAbsolutePath()) + " is not writable");
+                Log.w(LogDomain.DATABASE, LogTagging.sd(logDir.getAbsolutePath()) + " is not writable");
             }
 
             this.directory = logDirPath;
