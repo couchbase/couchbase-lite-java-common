@@ -20,6 +20,8 @@ import androidx.annotation.NonNull;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
 
+import com.couchbase.lite.internal.JavaPlatformInfo;
+
 
 // THIS FILE IS AUTOMATICALLY CREATED FROM templates/CBLVersion.java
 // Edit the version in that directory!
@@ -100,4 +102,8 @@ public final class CBLVersion {
 
         return info;
     }
+
+    // The keys that CBL adds to the installation metadata (Installation ID spec 2.3)
+    @NonNull
+    public static C4PlatformInfo getPlatformInfo() { return JavaPlatformInfo.create(VERSION_NAME); }
 }
