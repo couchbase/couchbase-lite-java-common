@@ -25,6 +25,7 @@ import com.couchbase.lite.LogDomain;
 import com.couchbase.lite.internal.core.impl.NativeC4DocumentObserver;
 import com.couchbase.lite.internal.core.peers.TaggedWeakPeerBinding;
 import com.couchbase.lite.internal.logging.Log;
+import com.couchbase.lite.internal.logging.LogTagging;
 
 
 // Class has package protected static factory methods
@@ -53,7 +54,7 @@ public class C4DocumentObserver extends C4NativePeer {
     static void callback(long token, long seq, @Nullable String docId) {
         Log.d(
             LogDomain.DATABASE,
-            "C4CollectionDocObserver.callback @0x%x: %s (5d)", token, docId, seq);
+            "C4CollectionDocObserver.callback @0x%x: %s (5d)", token, LogTagging.ud(docId), seq);
 
         final C4DocumentObserver observer = BOUND_OBSERVERS.getBinding(token);
         if (observer == null) { return; }

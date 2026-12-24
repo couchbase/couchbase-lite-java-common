@@ -26,6 +26,7 @@ import java.util.List;
 
 import com.couchbase.lite.LogDomain;
 import com.couchbase.lite.internal.logging.Log;
+import com.couchbase.lite.internal.logging.LogTagging;
 
 
 /**
@@ -81,13 +82,23 @@ public final class CBLTrustManager extends AbstractCBLTrustManager {
 
         List<X509Certificate> certsToCheck = serverCerts;
         if (acceptAllCerts()) {
-            Log.d(LogDomain.NETWORK, "Accepting all certs: %d, %s, %s", serverCerts.size(), authType, host);
+            Log.d(
+                LogDomain.NETWORK,
+                "Accepting all certs: %d, %s, %s",
+                serverCerts.size(),
+                authType,
+                LogTagging.md(host));
         }
         else if (useCBLTrustManagement()) {
             cBLServerTrustCheck(serverCerts, authType);
         }
         else {
-            Log.d(LogDomain.NETWORK, "Extended trust check: %d, %s, %s", serverCerts.size(), authType, host);
+            Log.d(
+                LogDomain.NETWORK,
+                "Extended trust check: %d, %s, %s",
+                serverCerts.size(),
+                authType,
+                LogTagging.md(host));
             certsToCheck
                 = new X509TrustManagerExtensions(getDefaultTrustManager()).checkServerTrusted(chain, authType, host);
         }

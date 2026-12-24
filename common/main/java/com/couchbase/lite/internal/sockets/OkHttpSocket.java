@@ -47,6 +47,7 @@ import com.couchbase.lite.internal.core.C4Constants;
 import com.couchbase.lite.internal.core.C4Replicator;
 import com.couchbase.lite.internal.exec.ExecutorUtils;
 import com.couchbase.lite.internal.logging.Log;
+import com.couchbase.lite.internal.logging.LogTagging;
 import com.couchbase.lite.internal.utils.ClassUtils;
 import com.couchbase.lite.internal.utils.Fn;
 
@@ -201,7 +202,7 @@ public final class OkHttpSocket extends WebSocketListener implements SocketToRem
     // Request a remote connections
     @Override
     public boolean openRemote(@NonNull URI uri, @Nullable Map<String, Object> options) {
-        Log.d(LOG_DOMAIN, "%s.open: %s", this, uri);
+        Log.d(LOG_DOMAIN, "%s.open: %s", this, LogTagging.ud(uri));
         final SocketFromRemote core = getOpenCore();
         if (core == null) { return false; }
 
@@ -261,7 +262,7 @@ public final class OkHttpSocket extends WebSocketListener implements SocketToRem
     @SuppressWarnings("PMD.PrematureDeclaration")
     @Override
     public void onOpen(@NonNull WebSocket ws, @NonNull Response resp) {
-        Log.d(LOG_DOMAIN, "%s.onOpen: %s", this, resp);
+        Log.d(LOG_DOMAIN, "%s.onOpen: %s", this, LogTagging.ud(resp));
         final SocketFromRemote core = getOpenCore();
         if ((core == null) || (!verifyRemote(ws))) { return; }
 
@@ -295,7 +296,7 @@ public final class OkHttpSocket extends WebSocketListener implements SocketToRem
     // Remote wants to close the connection
     @Override
     public void onClosing(@NonNull WebSocket ws, int code, @NonNull String message) {
-        Log.d(LOG_DOMAIN, "%s.onClosing(%d): '%s'", this, code, message);
+        Log.d(LOG_DOMAIN, "%s.onClosing(%d): '%s'", this, code, LogTagging.ud(message));
         final CloseStatus status = new CloseStatus(code, message);
         withCore(ws, core -> core.remoteRequestsClose(status));
     }
@@ -303,7 +304,7 @@ public final class OkHttpSocket extends WebSocketListener implements SocketToRem
     // Remote connection has been closed
     @Override
     public void onClosed(@NonNull WebSocket ws, int code, @NonNull String message) {
-        Log.d(LOG_DOMAIN, "%s.onClosed(%d): '%s'", this, code, message);
+        Log.d(LOG_DOMAIN, "%s.onClosed(%d): '%s'", this, code, LogTagging.ud(message));
         getOpenCore();
         closeSocket(
             ws,
@@ -315,7 +316,7 @@ public final class OkHttpSocket extends WebSocketListener implements SocketToRem
     // Outgoing and incoming messages may have been lost. OkHTTP will not make any more calls to this listener
     @Override
     public void onFailure(@NonNull WebSocket ws, @NonNull Throwable err, @Nullable Response resp) {
-        Log.d(LOG_DOMAIN, "%s.onFailure: %s", err, this, resp);
+        Log.d(LOG_DOMAIN, "%s.onFailure: %s", err, this, LogTagging.ud(resp));
         getOpenCore();
 
         if (resp == null) {

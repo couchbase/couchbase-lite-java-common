@@ -24,6 +24,7 @@ import java.util.List;
 import com.couchbase.lite.LogDomain;
 import com.couchbase.lite.internal.fleece.impl.NativeFLArray;
 import com.couchbase.lite.internal.logging.Log;
+import com.couchbase.lite.internal.logging.LogTagging;
 import com.couchbase.lite.internal.utils.Fn;
 import com.couchbase.lite.internal.utils.Preconditions;
 
@@ -106,7 +107,7 @@ public final class FLArray {
                         "Expecting type %s but got %s(%s). Ignored.",
                         klass.getSimpleName(),
                         (val == null) ? "-" : val.getClass().getSimpleName(),
-                        val);
+                        LogTagging.ud(val));
                 }
                 itr.next();
             }

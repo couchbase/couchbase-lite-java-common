@@ -26,6 +26,7 @@ import java.io.OutputStream;
 import com.couchbase.lite.CouchbaseLiteError;
 import com.couchbase.lite.LogDomain;
 import com.couchbase.lite.internal.logging.Log;
+import com.couchbase.lite.internal.logging.LogTagging;
 
 
 public final class FileUtils {
@@ -77,7 +78,7 @@ public final class FileUtils {
         boolean succeeded = true;
         for (File file: contents) {
             if (!deleteRecursive(file)) {
-                Log.i(LogDomain.DATABASE, "Failed deleting file: " + file);
+                Log.i(LogDomain.DATABASE, "Failed deleting file: " + LogTagging.sd(file));
                 succeeded = false;
             }
         }

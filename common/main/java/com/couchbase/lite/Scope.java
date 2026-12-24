@@ -21,6 +21,8 @@ import androidx.annotation.Nullable;
 import java.util.Objects;
 import java.util.Set;
 
+import com.couchbase.lite.internal.logging.LogTagging;
+
 
 //
 public class Scope {
@@ -70,7 +72,7 @@ public class Scope {
 
     @NonNull
     @Override
-    public String toString() { return db.getName() + "." + name; }
+    public String toString() { return String.valueOf(LogTagging.md(db.getName() + "." + name)); }
 
     @Override
     public boolean equals(Object o) {

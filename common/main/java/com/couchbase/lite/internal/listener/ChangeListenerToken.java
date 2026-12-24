@@ -22,6 +22,7 @@ import java.util.concurrent.Executor;
 
 import com.couchbase.lite.ChangeListener;
 import com.couchbase.lite.ListenerToken;
+import com.couchbase.lite.internal.logging.LogTagging;
 import com.couchbase.lite.internal.utils.Fn;
 import com.couchbase.lite.internal.utils.Preconditions;
 
@@ -50,7 +51,9 @@ public class ChangeListenerToken<T> extends ListenerToken {
 
     @NonNull
     @Override
-    public String toString() { return "ChangeListenerToken{@" + key + ": " + listener + super.toString() + "}"; }
+    public String toString() {
+        return "ChangeListenerToken{@" + LogTagging.ud(key) + ": " + listener + super.toString() + "}";
+    }
 
     @Nullable
     public String getKey() { return key; }

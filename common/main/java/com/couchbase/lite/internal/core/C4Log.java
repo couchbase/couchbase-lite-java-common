@@ -37,6 +37,7 @@ public final class C4Log {
         void nLog(@NonNull String domain, int level, @NonNull String message);
         void nSetLevel(@NonNull String domain, int level);
         void nSetCallbackLevel(int level);
+        void nSetTagging(int flags);
         void nSetBinaryFileLevel(int level);
         void nWriteToBinaryFile(
             String path,
@@ -252,6 +253,8 @@ public final class C4Log {
     public void setCallbackLevel(@NonNull LogLevel newLevel) {
         impl.nSetCallbackLevel(getC4LevelForLogLevel(newLevel));
     }
+
+    public void setTagging(int flags) { impl.nSetTagging(flags); }
 
     // ??? Most of this function might be pushed into the JNI
     public void setLogFilter(

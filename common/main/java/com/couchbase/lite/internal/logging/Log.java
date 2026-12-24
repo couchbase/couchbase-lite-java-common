@@ -24,13 +24,18 @@ import java.io.StringWriter;
 import java.util.Collections;
 import java.util.FormatterClosedException;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.IllegalFormatException;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
+import com.couchbase.lite.CouchbaseLiteException;
+import com.couchbase.lite.LiteCoreException;
 import com.couchbase.lite.LogDomain;
 import com.couchbase.lite.LogLevel;
 import com.couchbase.lite.internal.CouchbaseLiteInternal;
+import com.couchbase.lite.internal.sockets.CBLSocketException;
 import com.couchbase.lite.internal.utils.Internal;
 
 
@@ -282,11 +287,25 @@ public final class Log {
         return String.format(Locale.ENGLISH, lookupStandardMessage(msg), args);
     }
 
+    // When user data is tagged, the message of the exception (and of each cause) is tagged as user data.
+    // The class name, the stack and the error code (if toString() has it) stay readable.
     @NonNull
     public static String formatStackTrace(@NonNull Throwable err) {
-        final StringWriter sw = new StringWriter();
-        err.printStackTrace(new PrintWriter(sw));
-        return System.lineSeparator() + sw;
+        if (!LogTagging.isTagged(LogTagCategory.USER_DATA)) {
+            final StringWriter sw = new StringWriter();
+            err.printStackTrace(new PrintWriter(sw));
+            return System.lineSeparator() + sw;
+        }
+
+        final StringBuilder buf = new StringBuilder();
+        formatThrowable(
+            buf,
+            err,
+            "",
+            "",
+            new StackTraceElement[0],
+            Collections.newSetFromMap(new IdentityHashMap<>()));
+        return buf.append(System.lineSeparator()).toString();
     }
 
     @VisibleForTesting
@@ -326,5 +345,81 @@ public final class Log {
         try { return String.format(Locale.ENGLISH, msg, args); }
         catch (IllegalFormatException | FormatterClosedException ignore) { }
         return msg;
+    }
+
+    // Same layout as Throwable.printStackTrace(), with the message tagged.
+    private static void formatThrowable(
+        @NonNull StringBuilder buf,
+        @NonNull Throwable err,
+        @NonNull String caption,
+        @NonNull String prefix,
+        @NonNull StackTraceElement[] enclosingTrace,
+        @NonNull Set<Throwable> seen) {
+        final String nl = System.lineSeparator();
+        if (!seen.add(err)) {
+            buf.append(nl).append(prefix).append(caption).append("[CIRCULAR REFERENCE: ")
+                .append(tagMessage(err)).append(']');
+            return;
+        }
+
+        // frames that are the same as the enclosing trace are printed as "... n more"
+        final StackTraceElement[] trace = err.getStackTrace();
+        int m = trace.length - 1;
+        int n = enclosingTrace.length - 1;
+        while ((m >= 0) && (n >= 0) && trace[m].equals(enclosingTrace[n])) {
+            m--;
+            n--;
+        }
+        final int framesInCommon = trace.length - 1 - m;
+
+        buf.append(nl).append(prefix).append(caption).append(tagMessage(err));
+        for (int i = 0; i <= m; i++) { buf.append(nl).append(prefix).append("\tat ").append(trace[i]); }
+        if (framesInCommon > 0) {
+            buf.append(nl).append(prefix).append("\t... ").append(framesInCommon).append(" more");
+        }
+
+        for (Throwable suppressed: err.getSuppressed()) {
+            formatThrowable(buf, suppressed, "Suppressed: ", prefix + "\t", trace, seen);
+        }
+
+        final Throwable cause = err.getCause();
+        if (cause != null) { formatThrowable(buf, cause, "Caused by: ", prefix, trace, seen); }
+    }
+
+    // The first line of an exception, with only its message tagged.  It is built here, not taken from toString():
+    // a custom toString() can add anything (SAXException adds its cause).  For our exceptions, the domain and code
+    // stay readable, where their toString() puts them.
+    @NonNull
+    private static String tagMessage(@NonNull Throwable err) {
+        final LogTagCategory ud = LogTagCategory.USER_DATA;
+
+        // toString(): "CouchbaseLiteException{domain, code: message"  (getMessage() also adds the version)
+        if (err instanceof CouchbaseLiteException) {
+            final CouchbaseLiteException e = (CouchbaseLiteException) err;
+            final String head = "CouchbaseLiteException{" + e.getDomain() + ", " + e.getCode() + ": ";
+            final String desc = e.toString();
+            if (desc.startsWith(head)) { return head + ud.tag(desc.substring(head.length())); }
+        }
+
+        final String name = err.getClass().getName();
+        final String msg = err.getLocalizedMessage();
+        if (msg == null) { return name; }
+
+        // getMessage(): "message [domain, code]"
+        if (err instanceof LiteCoreException) {
+            final LiteCoreException e = (LiteCoreException) err;
+            final String codes = " [" + e.getDomain() + ", " + e.getCode() + "]";
+            if (msg.endsWith(codes)) {
+                return name + ": " + ud.tag(msg.substring(0, msg.length() - codes.length())) + codes;
+            }
+        }
+
+        // toString(): "[domain, code]: " + Throwable.toString()
+        if (err instanceof CBLSocketException) {
+            final CBLSocketException e = (CBLSocketException) err;
+            return "[" + e.getDomain() + ", " + e.getCode() + "]: " + name + ": " + ud.tag(msg);
+        }
+
+        return name + ": " + ud.tag(msg);
     }
 }

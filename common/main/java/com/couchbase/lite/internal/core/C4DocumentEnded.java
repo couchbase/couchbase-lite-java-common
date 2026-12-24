@@ -18,6 +18,8 @@ package com.couchbase.lite.internal.core;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.couchbase.lite.internal.logging.LogTagging;
+
 
 /**
  * WARNING!
@@ -72,8 +74,8 @@ public final class C4DocumentEnded {
     public String toString() {
         return "C4DocumentEnded{"
             + token
-            + ", " + docId
-            + ", " + revId
+            + ", " + LogTagging.ud(docId)
+            + ", " + LogTagging.md(revId)
             + ", 0x" + Integer.toHexString(flags)
             + " @" + errorDomain + "#" + errorCode + "(" + errorInternalInfo + "):" + errorIsTransient
             + "}";

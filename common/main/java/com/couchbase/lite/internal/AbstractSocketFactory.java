@@ -30,6 +30,7 @@ import com.couchbase.lite.ReplicatorConfiguration;
 import com.couchbase.lite.URLEndpoint;
 import com.couchbase.lite.internal.core.C4Constants;
 import com.couchbase.lite.internal.core.C4Replicator;
+import com.couchbase.lite.internal.logging.LogTagging;
 import com.couchbase.lite.internal.replicator.CBLCookieStore;
 import com.couchbase.lite.internal.replicator.CBLWebSocket;
 import com.couchbase.lite.internal.sockets.CBLSocketException;
@@ -84,7 +85,7 @@ public abstract class AbstractSocketFactory implements BaseSocketFactory {
             throw new CBLSocketException(
                 C4Constants.ErrorDomain.WEB_SOCKET,
                 C4Constants.WebSocketError.CANT_FULFILL,
-                "Can't create endpoint: " + endpoint);
+                "Can't create endpoint: " + LogTagging.ud(endpoint));
         }
 
         // Test instrumentation
@@ -96,7 +97,7 @@ public abstract class AbstractSocketFactory implements BaseSocketFactory {
 
     @NonNull
     @Override
-    public String toString() { return "SocketFactory{@" + endpoint + '}'; }
+    public String toString() { return "SocketFactory{@" + LogTagging.ud(endpoint) + '}'; }
 
     @VisibleForTesting
     public final void setTestListener(@Nullable Fn.Consumer<SocketFromCore> testListener) {

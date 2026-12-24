@@ -46,6 +46,7 @@ import com.couchbase.lite.internal.exec.ExecutionService;
 import com.couchbase.lite.internal.fleece.FLEncoder;
 import com.couchbase.lite.internal.listener.Listenable;
 import com.couchbase.lite.internal.logging.Log;
+import com.couchbase.lite.internal.logging.LogTagging;
 import com.couchbase.lite.internal.replicator.BaseReplicator;
 import com.couchbase.lite.internal.replicator.CBLCookieStore;
 import com.couchbase.lite.internal.sockets.MessageFraming;
@@ -182,7 +183,7 @@ public abstract class AbstractReplicator extends BaseReplicator
      * Note: Replicators <b>cannot</b> be started from within a <code>Database.inBatch()</code> block.
      */
     public void start(boolean resetCheckpoint) {
-        Log.i(LOG_DOMAIN, "Replicator(%s) starting: %s", getId(), this);
+        Log.i(LOG_DOMAIN, "Replicator(%s) starting: %s => %s", getId(), this, LogTagging.ud(config.getTarget()));
 
         final ConflictResolverService toRegister;
         synchronized (getReplicatorLock()) {
@@ -642,7 +643,7 @@ public abstract class AbstractReplicator extends BaseReplicator
             rDoc.getError(),
             getId(),
             cancelled ? "cancelled" : "completed",
-            rDoc.getID());
+            LogTagging.ud(rDoc.getID()));
 
         List<C4ReplicatorStatus> pendingNotifications = null;
         synchronized (getReplicatorLock()) {
@@ -910,10 +911,10 @@ public abstract class AbstractReplicator extends BaseReplicator
             LOG_DOMAIN,
             "%s: found conflicting version of '%s.%s.%s#%s'",
             getId(),
-            db.getName(),
-            rDoc.getScope(),
-            rDoc.getCollection(),
-            rDoc.getID());
+            LogTagging.md(db.getName()),
+            LogTagging.md(rDoc.getScope()),
+            LogTagging.md(rDoc.getCollection()),
+            LogTagging.ud(rDoc.getID()));
 
         // Capture the current resolver under the lock — the field may be swapped by start()
         final ConflictResolverService service;
@@ -959,7 +960,7 @@ public abstract class AbstractReplicator extends BaseReplicator
     private void setServerCertificates(List<Certificate> certificates) { serverCertificates.set(certificates); }
 
     @NonNull
-    private String description() { return baseDesc() + ", " + getDatabase() + " => " + config.getTarget() + "}"; }
+    private String description() { return baseDesc() + ", " + getDatabase() + "}"; }
 
     // keep this around
     @NonNull

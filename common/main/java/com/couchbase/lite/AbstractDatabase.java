@@ -48,6 +48,7 @@ import com.couchbase.lite.internal.fleece.FLSharedKeys;
 import com.couchbase.lite.internal.fleece.FLSliceResult;
 import com.couchbase.lite.internal.logging.Log;
 import com.couchbase.lite.internal.logging.LogSinksImpl;
+import com.couchbase.lite.internal.logging.LogTagging;
 import com.couchbase.lite.internal.replicator.ConflictResolutionException;
 import com.couchbase.lite.internal.sockets.MessageFraming;
 import com.couchbase.lite.internal.utils.ClassUtils;
@@ -149,7 +150,7 @@ abstract class AbstractDatabase extends BaseDatabase
                 CBLError.Code.NOT_FOUND);
         }
 
-        Log.d(DOMAIN, "Delete database %s in %s", name, directory);
+        Log.d(DOMAIN, "Delete database %s in %s", LogTagging.md(name), LogTagging.sd(directory));
         try { C4Database.deleteNamedDb(directory.getCanonicalPath(), name); }
         catch (LiteCoreException e) { throw CouchbaseLiteException.convertException(e); }
         catch (IOException e) { throw new CouchbaseLiteException("No canonical path for " + directory, e); }
@@ -307,7 +308,7 @@ abstract class AbstractDatabase extends BaseDatabase
      * @throws CouchbaseLiteException Throws an exception if any error occurs during the operation.
      */
     public void close() throws CouchbaseLiteException {
-        Log.d(DOMAIN, "Closing %s at path %s", this, getDbPath());
+        Log.d(DOMAIN, "Closing %s at path %s", this, LogTagging.sd(getDbPath()));
         shutdown(false, C4Database::closeDb);
     }
 
@@ -319,7 +320,7 @@ abstract class AbstractDatabase extends BaseDatabase
      * @throws CouchbaseLiteException Throws an exception if any error occurs during the operation.
      */
     public void delete() throws CouchbaseLiteException {
-        Log.d(DOMAIN, "Deleting %s at path %s", this, getDbPath());
+        Log.d(DOMAIN, "Deleting %s at path %s", this, LogTagging.sd(getDbPath()));
         shutdown(true, C4Database::deleteDb);
     }
 
@@ -604,7 +605,7 @@ abstract class AbstractDatabase extends BaseDatabase
     @Override
     public String toString() {
         return "Database{@" + ClassUtils.objId(this)
-            + ": '" + name
+            + ": '" + LogTagging.md(name)
             + (config.isFullSync() ? "!" : "")
             + "'}";
     }
@@ -881,7 +882,7 @@ abstract class AbstractDatabase extends BaseDatabase
                     // it cannot find a conflicting revision and throws this error.
                     // The other resolver did the right thing so there is no reason
                     // to report an error.
-                    Log.w(DOMAIN, "Conflict already resolved: %s", e.getMessage());
+                    Log.w(DOMAIN, "Conflict already resolved: %s", LogTagging.ud(e.getMessage()));
                     break;
                 }
             }
@@ -910,7 +911,7 @@ abstract class AbstractDatabase extends BaseDatabase
                 for (String cookie: cookies) { c4db.setCookie(uri, cookie, acceptParentDomain); }
             }
         }
-        catch (LiteCoreException e) { Log.w(DOMAIN, "Cannot save cookies for " + uri, e); }
+        catch (LiteCoreException e) { Log.w(DOMAIN, "Cannot save cookies for " + LogTagging.ud(uri), e); }
     }
 
     // Lite Core parses the strings we send it and returns *ONLY* the semi-colon separated
@@ -922,7 +923,7 @@ abstract class AbstractDatabase extends BaseDatabase
         try {
             synchronized (getDbLock()) { return (!isOpenLocked()) ? null : getOpenC4DbLocked().getCookies(uri); }
         }
-        catch (LiteCoreException e) { Log.w(DOMAIN, "Cannot get cookies for " + uri, e); }
+        catch (LiteCoreException e) { Log.w(DOMAIN, "Cannot get cookies for " + LogTagging.ud(uri), e); }
         return null;
     }
 
@@ -930,12 +931,12 @@ abstract class AbstractDatabase extends BaseDatabase
 
     void registerProcess(@NonNull ActiveProcess<?> process) {
         synchronized (activeProcesses) { activeProcesses.add(process); }
-        Log.d(DOMAIN, "Added active process(%s): %s", getName(), process);
+        Log.d(DOMAIN, "Added active process(%s): %s", LogTagging.md(getName()), LogTagging.ud(process));
     }
 
     <T> void unregisterProcess(T process) {
         synchronized (activeProcesses) { activeProcesses.remove(new ActiveProcess<>(process)); }
-        Log.d(DOMAIN, "Removed active process(%s): %s", getName(), process);
+        Log.d(DOMAIN, "Removed active process(%s): %s", LogTagging.md(getName()), LogTagging.ud(process));
         verifyActiveProcesses();
     }
 
@@ -984,7 +985,7 @@ abstract class AbstractDatabase extends BaseDatabase
     @NonNull
     private C4Database openC4Db() throws CouchbaseLiteException {
         final String parentDirPath = config.getDirectory();
-        Log.d(DOMAIN, "Opening db %s at path %s", this, parentDirPath);
+        Log.d(DOMAIN, "Opening db %s at path %s", this, LogTagging.sd(parentDirPath));
         try {
             return C4Database.getDatabase(
                 parentDirPath,
@@ -1072,9 +1073,9 @@ abstract class AbstractDatabase extends BaseDatabase
         Log.d(
             DOMAIN,
             "Resolving doc '%s' (local=%s and remote=%s) with resolver %s",
-            docID,
-            localDoc.getRevisionID(),
-            remoteDoc.getRevisionID(),
+            LogTagging.ud(docID),
+            LogTagging.md(localDoc.getRevisionID()),
+            LogTagging.md(remoteDoc.getRevisionID()),
             resolver);
 
         final Collection localCollection = localDoc.getCollection();
@@ -1093,12 +1094,12 @@ abstract class AbstractDatabase extends BaseDatabase
 
         if (!localCollection.equals(targetCollection)) {
             final String msg = String.format(WARN_WRONG_COLLECTION, docID, targetCollection, localCollection);
-            Log.w(DOMAIN, msg);
+            Log.w(DOMAIN, WARN_WRONG_COLLECTION, LogTagging.ud(docID), targetCollection, localCollection);
             throw new CouchbaseLiteException(msg, CBLError.Domain.CBLITE, CBLError.Code.UNEXPECTED_ERROR);
         }
 
         if (!docID.equals(resolvedDoc.getId())) {
-            Log.w(DOMAIN, WARN_WRONG_ID, resolvedDoc.getId(), docID);
+            Log.w(DOMAIN, WARN_WRONG_ID, LogTagging.ud(resolvedDoc.getId()), LogTagging.ud(docID));
             return new MutableDocument(docID, resolvedDoc);
         }
 
@@ -1120,7 +1121,7 @@ abstract class AbstractDatabase extends BaseDatabase
         final Exception err = task.getFailure();
         if (err != null) {
             final String msg = String.format(ERROR_RESOLVER_FAILED, docID, err.getLocalizedMessage());
-            Log.w(DOMAIN, msg, err);
+            Log.w(DOMAIN, ERROR_RESOLVER_FAILED, err, LogTagging.ud(docID), LogTagging.ud(err.getLocalizedMessage()));
             throw new CouchbaseLiteException(msg, err, CBLError.Domain.CBLITE, CBLError.Code.UNEXPECTED_ERROR);
         }
 
@@ -1196,7 +1197,11 @@ abstract class AbstractDatabase extends BaseDatabase
         rawDoc.resolveConflict(winningRevID, losingRevID, mergedBodyBytes, mergedFlags);
         rawDoc.save(0);
 
-        Log.d(DOMAIN, "Conflict resolved as doc '%s' rev %s", localDoc.getId(), rawDoc.getRevID());
+        Log.d(
+            DOMAIN,
+            "Conflict resolved as doc '%s' rev %s",
+            LogTagging.ud(localDoc.getId()),
+            LogTagging.md(rawDoc.getRevID()));
     }
 
     private void verifyActiveProcesses() {
@@ -1206,7 +1211,7 @@ abstract class AbstractDatabase extends BaseDatabase
         final Set<ActiveProcess<?>> deadProcesses = new HashSet<>();
         for (ActiveProcess<?> process: processes) {
             if (!process.isActive()) {
-                Log.i(DOMAIN, "Found dead db process: " + process);
+                Log.i(DOMAIN, "Found dead db process: " + LogTagging.ud(process));
                 deadProcesses.add(process);
             }
         }
@@ -1220,13 +1225,13 @@ abstract class AbstractDatabase extends BaseDatabase
         synchronized (activeProcesses) { processes = new HashSet<>(activeProcesses); }
 
         final int n = processes.size();
-        Log.d(DOMAIN, "Active processes %s: %d", getName(), n);
+        Log.d(DOMAIN, "Active processes %s: %d", LogTagging.md(getName()), n);
         if (n <= 0) {
             closeLatch.countDown();
             return;
         }
 
-        for (ActiveProcess<?> process: processes) { Log.d(DOMAIN, " processes: %s", process); }
+        for (ActiveProcess<?> process: processes) { Log.d(DOMAIN, " processes: %s", LogTagging.ud(process)); }
     }
 
     private void shutdown(boolean failIfClosed, Fn.ConsumerThrows<C4Database, LiteCoreException> onShut)

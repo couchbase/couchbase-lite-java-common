@@ -29,6 +29,7 @@ import com.couchbase.lite.ReplicatorActivityLevel
 import com.couchbase.lite.ReplicatorStatus
 import com.couchbase.lite.WorkManagerReplicatorFactory
 import com.couchbase.lite.internal.logging.Log
+import com.couchbase.lite.internal.logging.LogTagging
 import com.couchbase.lite.replicatorChangesFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.takeWhile
@@ -123,7 +124,7 @@ class ReplicatorWorker(appContext: Context, params: WorkerParameters) : Coroutin
             val configFactory = getFactory(workerClass)
 
             tag = configFactory.tag
-            Log.i(LogDomain.REPLICATOR, "Background replicator ${workerClass} has tag: ${tag}")
+            Log.i(LogDomain.REPLICATOR, "Background replicator ${workerClass} has tag: ${LogTagging.md(tag)}")
 
             val config = configFactory.getConfig()?.getConfig()
                 ?: throw IllegalArgumentException("Could not get configuration from factory")
@@ -142,10 +143,16 @@ class ReplicatorWorker(appContext: Context, params: WorkerParameters) : Coroutin
             // or if the scheduling conditions are no longer met, the system will force stop it.
             runBlocking {
                 repl.start()
-                Log.i(LogDomain.REPLICATOR, "Background replicator ${tag} started")
+                Log.i(LogDomain.REPLICATOR, "Background replicator ${LogTagging.md(tag)} started")
                 flow.onEach { change ->
                     val status = change.status
-                    Log.i(LogDomain.REPLICATOR, "Background replicator ${tag} changed state: ${status}")
+                    // The status error is logged as an exception: its message is tagged, its domain and code aren't
+                    val state = "${status.activityLevel} ${status.progress}"
+                    Log.i(
+                        LogDomain.REPLICATOR,
+                        "Background replicator ${LogTagging.md(tag)} changed state: $state",
+                        status.error
+                    )
 
                     ok = ok && status.error == null
                     setProgressAsync(buildData(tag, status))
@@ -153,12 +160,12 @@ class ReplicatorWorker(appContext: Context, params: WorkerParameters) : Coroutin
                     !stopStates.contains(change.status.activityLevel)
                 }.collect { }
             }
-            Log.i(LogDomain.REPLICATOR, "Background replicator ${tag} finished ${ok}")
+            Log.i(LogDomain.REPLICATOR, "Background replicator ${LogTagging.md(tag)} finished ${ok}")
 
             if (ok) Result.success() else Result.failure()
         } catch (e: Throwable) {
             setProgressAsync(buildData(tag, e))
-            Log.w(LogDomain.REPLICATOR, "Background replicator ${tag} failed", e)
+            Log.w(LogDomain.REPLICATOR, "Background replicator ${LogTagging.md(tag)} failed", e)
             Result.failure()
         } finally {
             repl?.stop()

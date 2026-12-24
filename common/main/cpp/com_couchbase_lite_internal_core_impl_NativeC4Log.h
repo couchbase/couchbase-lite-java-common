@@ -46,6 +46,15 @@ JNICALL Java_com_couchbase_lite_internal_core_impl_NativeC4Log_setCallbackLevel
 
 /*
  * Class:     com_couchbase_lite_internal_core_impl_NativeC4Log
+ * Method:    setTagging
+ * Signature: (I)V
+ */
+JNIEXPORT void
+JNICALL Java_com_couchbase_lite_internal_core_impl_NativeC4Log_setTagging
+        (JNIEnv *, jclass, jint);
+
+/*
+ * Class:     com_couchbase_lite_internal_core_impl_NativeC4Log
  * Method:    setLevel
  * Signature: (Ljava/lang/String;I)V
  */

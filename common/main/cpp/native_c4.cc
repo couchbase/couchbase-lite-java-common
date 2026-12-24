@@ -364,6 +364,21 @@ Java_com_couchbase_lite_internal_core_impl_NativeC4Log_setCallbackLevel(
     c4log_setCallbackLevel((C4LogLevel) jlevel);
 }
 
+/*
+ * Class:     com_couchbase_lite_internal_core_impl_NativeC4Log
+ * Method:    setTagging
+ * Signature: (I)V
+ */
+JNIEXPORT void JNICALL
+Java_com_couchbase_lite_internal_core_impl_NativeC4Log_setTagging(
+        JNIEnv *env,
+        jclass clazz,
+        jint jflags) {
+#ifdef COUCHBASE_ENTERPRISE
+    c4log_setTagging((C4LogTagFlags) jflags);
+#endif
+}
+
 // ----------------------------------------------------------------------------
 // com_couchbase_lite_internal_core_impl_NativeC4Key
 // ----------------------------------------------------------------------------
