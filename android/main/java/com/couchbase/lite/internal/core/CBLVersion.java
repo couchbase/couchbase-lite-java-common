@@ -34,6 +34,9 @@ public final class CBLVersion {
     private static final String VERSION_INFO_TMPLT = "CouchbaseLite Android v%s@%s (%s at %s) on %s";
     private static final String LIB_INFO_TMPLT = "%s/%s, Commit/%s Core/%s";
     private static final String SYS_INFO_TMPLT = "Java; Android %s; %s";
+    private static final String CBL_PLATFORM = "Android";
+    private static final String OS_TYPE = "linux";
+    private static final String OS_NAME = "Android";
 
     private static final AtomicReference<String> USER_AGENT = new AtomicReference<>();
     private static final AtomicReference<String> VERSION_INFO = new AtomicReference<>();
@@ -116,5 +119,17 @@ public final class CBLVersion {
         }
 
         return info;
+    }
+
+    // The keys that CBL adds to the installation metadata (Installation ID spec 2.3)
+    @NonNull
+    public static C4PlatformInfo getPlatformInfo() {
+        return new C4PlatformInfo(
+            CBL_PLATFORM,
+            BuildConfig.VERSION_NAME,
+            OS_TYPE,
+            OS_NAME,
+            Build.VERSION.RELEASE,
+            Build.MODEL);
     }
 }
